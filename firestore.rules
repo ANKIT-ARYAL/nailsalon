@@ -1,0 +1,66 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /{document=**} {
+      allow read, write: if false;
+    }
+    
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return isSignedIn() && (
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid)) ||
+        request.auth.token.email == "ankit.pbinfosystems@gmail.com"
+      );
+    }
+
+    function isValidBooking(data) {
+      return data.clientName is string &&
+             data.clientEmail is string &&
+             data.status in ['pending', 'confirmed', 'cancelled'];
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() <= 128;
+    }
+
+    function isValidEnrollment(data) {
+      return data.studentName is string &&
+             data.studentEmail is string &&
+             data.selectedClass in ['Basic', 'Professional', 'Master'] &&
+             data.status in ['received', 'processing', 'enrolled'];
+    }
+
+    function isValidReview(data) {
+      return data.author is string &&
+             data.rating is number &&
+             data.status in ['pending', 'approved', 'rejected'];
+    }
+
+    match /bookings/{bookingId} {
+      allow create: if isValidId(bookingId) && isValidBooking(request.resource.data);
+      allow read: if isAdmin();
+      allow update: if isAdmin();
+    }
+
+    match /enrollments/{enrollmentId} {
+      allow create: if isValidId(enrollmentId) && isValidEnrollment(request.resource.data);
+      allow read: if isAdmin();
+      allow update: if isAdmin();
+    }
+
+    match /reviews/{reviewId} {
+      allow create: if isValidId(reviewId) && isValidReview(request.resource.data) && request.resource.data.status == 'pending';
+      allow read: if resource.data.status == 'approved' || isAdmin();
+      allow update, delete: if isAdmin();
+    }
+
+    match /admins/{adminId} {
+      allow read: if isAdmin();
+      allow write: if false;
+    }
+
+  }
+}

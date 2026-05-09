@@ -1,0 +1,52 @@
+{
+  "entities": {
+    "Booking": {
+      "title": "Booking",
+      "description": "An appointment booking for nail services.",
+      "type": "object",
+      "properties": {
+        "clientName": { "type": "string" },
+        "clientEmail": { "type": "string", "format": "email" },
+        "clientPhone": { "type": "string" },
+        "service": { "type": "string" },
+        "date": { "type": "string", "format": "date-time" },
+        "status": { "type": "string", "enum": ["pending", "confirmed", "cancelled"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["clientName", "clientEmail", "service", "date"]
+    },
+    "Enrollment": {
+      "title": "Enrollment",
+      "description": "An enrollment application for a nail class.",
+      "type": "object",
+      "properties": {
+        "studentName": { "type": "string" },
+        "studentEmail": { "type": "string", "format": "email" },
+        "studentPhone": { "type": "string" },
+        "selectedClass": { "type": "string", "enum": ["Basic", "Professional", "Master"] },
+        "message": { "type": "string" },
+        "status": { "type": "string", "enum": ["received", "processing", "enrolled"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["studentName", "studentEmail", "selectedClass"]
+    },
+    "Review": {
+      "title": "Review",
+      "description": "A client review of the services.",
+      "type": "object",
+      "properties": {
+        "author": { "type": "string" },
+        "rating": { "type": "integer" },
+        "comment": { "type": "string" },
+        "status": { "type": "string", "enum": ["pending", "approved", "rejected"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["author", "rating", "comment"]
+    }
+  },
+  "firestore": {
+    "bookings": { "schema": "Booking", "description": "Collection of appointment bookings" },
+    "enrollments": { "schema": "Enrollment", "description": "Collection of class enrollments" },
+    "reviews": { "schema": "Review", "description": "Collection of client reviews" }
+  }
+}
